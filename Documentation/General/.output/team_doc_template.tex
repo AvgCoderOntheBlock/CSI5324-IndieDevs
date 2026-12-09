@@ -145,24 +145,24 @@
 
 ArtistConnect is a web-based platform designed to help independent artists share their creative work and build meaningful relationships with their audiences. Artists often rely on several separate services to publish media, announce events, and communicate with supporters. Fans, meanwhile, may find it difficult to discover emerging artists in their own communities.
 
-ArtistConnect brings these activities together in one place. Artists can maintain profiles, publish multimedia posts, create events, and interact with fans. Fans can search for artists by name, style, or location, follow creators, and engage with their content. Administrators support a safe community by reviewing reports and managing accounts. The project aims to make independent creative communities easier to discover, participate in, and sustain.
+ArtistConnect brings these activities together in one place. Artists can maintain profiles, apply for verification, publish multimedia posts, create and manage events, and communicate directly with fans. Fans can search for artists by name, artistic style, or distance-based location search, follow creators, comment on posts, and send direct messages. Administrators support a safe community by reviewing artist verification applications, handling conduct reports, and managing user accounts. The project aims to make independent creative communities easier to discover, participate in, and sustain.
 
 % ============================================================
 \chapter{Project Overview}
 
-ArtistConnect provides a shared online environment for independent artists, fans, and platform administrators. Its core capabilities include artist discovery, multimedia publishing, event promotion, community interaction, direct messaging, and content moderation. Rather than focusing on a single medium, the platform accommodates different kinds of creative work and emphasizes connections between artists and their local audiences.
+ArtistConnect provides a shared online environment for independent artists, fans, and platform administrators. Its core capabilities include artist discovery, artist verification, multimedia publishing, event promotion, community interaction, direct messaging, and content moderation. Rather than focusing on a single medium, the platform accommodates different kinds of creative work and emphasizes connections between artists and their local audiences.
 
 \section{Product Perspective}
 
-ArtistConnect is intended to operate as a standalone web application accessible through a browser. The user interface provides distinct workflows for artists, fans, and administrators. The envisioned system uses an application layer to handle business rules and a database to store user accounts, artist profiles, posts, events, and relationships between users. The project also anticipates deployment through a cloud hosting service.
+ArtistConnect operates as a standalone, browser-accessible web application built on a three-tier architecture. The frontend interface provides dedicated workflows for fans, artists, and administrators. A Java and Spring Boot application layer handles business rules, role-based access control, and moderation workflows, while a persistent MySQL database stores user accounts, artist profiles, multimedia posts, events, comments, direct messages, reports, and follow relationships.
 
-The current user-interface previews demonstrate representative workflows, including creating a post, searching for artists, and creating an event. These previews illustrate the intended user experience; browser-local demonstration data should not be mistaken for completed backend persistence, live notifications, or deployed production functionality.
+All three layers of the application are packaged into Docker containers and deployed together on Railway. Having transitioned from early interface prototypes and an in-memory H2 database to a containerized MySQL stack, the system provides live end-to-end persistence and deployed functionality across all core fan, artist, and administrator workflows.
 
 \section{Assumptions and Dependencies}
 
-The project assumes that users can access a modern web browser and that registered accounts will be associated with appropriate roles and permissions. Artist discovery depends on artists providing searchable profile information, such as their name, creative style, and location. Event creation depends on artists supplying sufficient event details, and publication of ticket pricing may require administrative approval.
+The system assumes that users access the platform through a modern web browser with an active internet connection and that registered accounts are assigned appropriate roles and permissions. Artist discovery, including distance-based search, depends on artists providing accurate and searchable profile information, such as their name, artistic style, and location. Event creation depends on artists supplying complete event details, and official artist approval depends on submitting a verification application for administrative review.
 
-The full system depends on the availability of backend services, persistent data storage, and hosting infrastructure. Multimedia uploads will also require suitable file validation and storage. Features involving live messaging, notifications, recommendations, or automated moderation may depend on additional services and must be distinguished from functionality demonstrated only in the interface prototype.
+Operation of the deployed system depends on the availability of Railway cloud hosting, Docker container orchestration, the Spring Boot backend service, and the MySQL database. Multimedia publishing relies on proper file validation and storage handling for supported image, audio, and video formats. While direct messaging and manual content moderation are supported in the current release, optional extensions such as real-time push notifications, or automated moderation would depend on future implementations.
 
 % ============================================================
 \chapter{Requirements Analysis}
@@ -176,24 +176,63 @@ The full system depends on the availability of backend services, persistent data
 % \end{guidance}
 
 \textbf{Customer / Stakeholder Perspective:}
-Small independent artists need a platform to host their art and foster deeper connections with their fan communities. As an artist, I want a hybrid social media and art hosting site to upload my music, images, and stories, promote events, and interact directly with my supporters through messages and videos. As a fan, I want to discover new artists near me, follow their updates, attend their shows, and interact with other members of the community. As an administrator, I need tools to moderate the platform, review applications, and keep the community safe.
+Small independent artists need a unified platform to host their creative work and build lasting connections with their audiences. As an artist, I want a hybrid social media and art hosting platform where I can apply for verification, manage my profile, upload music, images, stories, and videos, promote and update events, moderate comments on my work, and communicate directly with supporters. As a fan, I want to discover new artists by name, style, or nearby location, view their profiles and upcoming shows, follow their updates, comment on posts, message other members of the community, and report inappropriate behavior. As an administrator, I need tools to view user accounts and roles, review artist verification applications, investigate conduct reports, record moderation actions, and keep the community safe.
 
-\textbf{Functional Requirements:}
+\section{Functional Requirements}
+
+\textbf{General Account and Access Management:}
 \begin{itemize}
-  \item The system must support role-based access control with distinct permissions and workflows for Fans, Artists, and Administrators.
-  \item The system must allow Artists to maintain a profile, upload multimedia content (music, art images, stories, videos), and promote their events.
-  \item The system must enable Fans to maintain an "about" profile and discover new artists using a proximity-based radius search.
-  \item The system must provide a messaging infrastructure allowing fans to message artists and each other.
-  \item The system must allow Administrators to review prospective artist applications, respond to user reports, and manage/ban accounts violating the Terms of Service (ToS).
-  \item The system must allow Fans to submit appeals on their ban decisions and have an Admin other than the one who initially banned them review the appeals requests.
+  \item The system must support user registration, credential-based login, and profile management across all roles.
+  \item The system must enforce role-based access control with distinct permissions and workflows for Fans, Artists, and Administrators.
 \end{itemize}
 
-\textbf{Non-Functional Requirements / Environment:}
+\textbf{Fan Capabilities:}
 \begin{itemize}
-  \item The system must be a web-based application utilizing a 3-tier architecture (frontend web server, backend application layer, and database) to handle persistence and advanced business logic.
-  \item The system must be deployed to a cloud hosting service such as Google Cloud Platform (GCP), Amazon Web Services (AWS), or Microsoft Azure.
-  \item The development lifecycle must incorporate a CI/CD pipeline with mandatory pull requests.
-  \item Any optional AI functionalities (e.g., content moderation, recommendation engines, or AI-generated art detectors) must be designed to respect user privacy, include human oversight, and feature fallback behavior.
+  \item The system must enable Fans to maintain an "about" profile and discover artists by name, artistic style, or location, including proximity and distance-based radius search.
+  \item The system must allow Fans to view artist profiles, published multimedia content, and upcoming events.
+  \item The system must allow Fans to follow and unfollow artists.
+  \item The system must allow Fans to comment on artists' posts and send or receive direct messages with artists and other registered users.
+  \item The system must allow Fans to report inappropriate content or user behavior.
+  \item The system must allow Fans to submit appeals on ban decisions and have an Administrator other than the one who initially issued the ban review the appeal request.
+\end{itemize}
+
+\textbf{Artist Capabilities:}
+\begin{itemize}
+  \item The system must allow Artists to log in, maintain an artist profile, and submit an application for Artist verification or approval.
+  \item The system must allow Artists to create, publish, view, and manage multimedia posts containing text and supported media, including images, audio or music, stories, and video.
+  \item The system must allow Artists to create, update, and promote events or shows with relevant event information.
+  \item The system must allow Artists to view and manage comments on their own posts, including hiding or reporting inappropriate comments.
+  \item The system must allow Artists to send and receive direct messages with Fans and other Artists.
+\end{itemize}
+
+\textbf{Administrator Capabilities:}
+\begin{itemize}
+  \item The system must allow Administrators to log in with their credentials and view registered users along with their assigned roles.
+  \item The system must allow Administrators to review and approve or reject prospective Artist verification applications.
+  \item The system must allow Administrators to review conduct and content reports submitted by Fans or Artists.
+  \item The system must allow Administrators to record moderation decisions and take appropriate actions, including dismissing reports, removing inappropriate content, and suspending or banning user accounts that violate platform rules and Terms of Service (ToS).
+  \item The system must allow Administrators to unban or restore previously suspended accounts when appropriate.
+\end{itemize}
+
+\section{Business Rules}
+\begin{itemize}
+  \item Only authorized Artists can create and manage their own posts and events.
+  \item Fans cannot follow the same Artist multiple times.
+  \item Users can modify or delete only their own comments, except when authorized moderation actions apply.
+  \item Private direct messages can be accessed only by the participants in the conversation.
+  \item Only Administrators can approve Artist verification applications and perform account moderation.
+  \item Banned or suspended users cannot access restricted system functions until their accounts are restored.
+  \item Moderation decisions must be saved persistently and reflected in the affected user's account status.
+\end{itemize}
+
+\textbf{Non-Functional Requirements and System Environment:}
+\begin{itemize}
+  \item Three-Tier Web Architecture and Integration: The system operates as a browser-accessible web application utilizing a three-tier architecture (frontend web client, Java/Spring Boot backend application layer, and relational database). All required functionality is exposed through functional user interfaces integrated directly with the backend API.
+  \item Database Persistence: User accounts, Fan and Artist profiles, posts, comments, events, follow relationships, direct messages, conduct reports, and account moderation statuses are stored persistently in a MySQL database (migrated from the earlier in-memory H2 setup).
+  \item Containerization and Cloud Deployment: All three application tiers are packaged into Docker containers and deployed together on Railway, providing a consistent production hosting environment.
+  \item Authentication and Authorization: The system authenticates users securely and enforces role-based permissions across both user interface workflows and backend endpoints.
+  \item Data Validation and Error Handling: The system validates required inputs on client and server boundaries, handles invalid requests safely, and provides clear, meaningful feedback whenever an operation fails.
+  \item Development Workflow: The development lifecycle incorporates a CI/CD pipeline with mandatory pull requests to maintain code quality across iterations.
 \end{itemize}
 
 %\section*{Requirements Clarification Questions}
@@ -218,29 +257,45 @@ Small independent artists need a platform to host their art and foster deeper co
 % \end{guidance}
 
 \begin{itemize}
-  \item \textbf{[US-01]} As a \textbf{Fan}, I want to \textbf{search for artists using a proximity-based radius} so that \textbf{I can discover and attend local shows}. \textit{(Maps to UC: Search for Artist)}
+  \item \textbf{[US-01]} As a \textbf{Fan}, I want to \textbf{search for and discover artists by name, artistic style, or location, including a proximity-based distance radius}, so that \textbf{I can find creators I like and attend local shows}. \textit{(Maps to UC: Search for Artist)}
 
   \item \textbf{[US-02]} As a \textbf{Fan}, I want to \textbf{receive artist recommendations} so that \textbf{I can easily find new creators similar to the ones I already enjoy}. \textit{(Maps to UC: Receive Recommendation)}
 
-  \item \textbf{[US-03]} As an \textbf{Artist}, I want to \textbf{create posts with multimedia content (music, images, videos)} so that \textbf{I can share my art and stories with my fan community}. \textit{(Maps to UC: Make a Post)}
+  \item \textbf{[US-03]} As an \textbf{Artist}, I want to \textbf{create and publish multimedia posts containing text and supported media (images, audio, or video)} so that \textbf{I can share my art and stories with my fan community}. \textit{(Maps to UC: Make a Post)}
 
   \item \textbf{[US-04]} As a \textbf{Fan}, I want to \textbf{comment on an artist's uploaded artwork or posts} so that \textbf{I can show my support and engage with the community}. \textit{(Maps to UC: Comment on Artwork)}
 
-  \item \textbf{[US-05]} As an \textbf{Artist}, I want to \textbf{monitor and manage the comments on my posts} so that \textbf{I can hide inappropriate content and report abusive users to admins}. \textit{(Maps to UC: Monitor Comments)}
+  \item \textbf{[US-05]} As an \textbf{Artist}, I want to \textbf{view, monitor, and manage the comments on my posts} so that \textbf{I can hide inappropriate content and report abusive users to administrators}. \textit{(Maps to UC: Monitor Comments)}
 
-  \item \textbf{[US-06]} As a \textbf{User (Fan or Artist)}, I want to \textbf{send direct messages to other users} so that \textbf{I can privately communicate, collaborate, or socialize}. \textit{(Maps to UC: Message Another User)}
+  \item \textbf{[US-06]} As a \textbf{User (Fan or Artist)}, I want to \textbf{send and receive direct messages with other registered users} so that \textbf{I can privately communicate, collaborate, or socialize}. \textit{(Maps to UC: Message Another User)}
 
-  \item \textbf{[US-07]} As an \textbf{Artist}, I want to \textbf{create and promote upcoming events} so that \textbf{my fans know when and where to see my shows}. \textit{(Maps to UC: Create Event)}
+  \item \textbf{[US-07]} As an \textbf{Artist}, I want to \textbf{create and promote upcoming events or shows with relevant details} so that \textbf{my fans know when and where to see my performances}. \textit{(Maps to UC: Create Event)}
 
   \item \textbf{[US-08]} As an \textbf{Artist}, I want to \textbf{edit and update my existing event information} so that \textbf{my fans have the most accurate and current details if plans change}. \textit{(Maps to UC: Update Event)}
 
-  \item \textbf{[US-09]} As an \textbf{Administrator}, I want to \textbf{approve prospective artist verification applications} so that \textbf{I can ensure only legitimate, non-fake artists are granted the Artist role}. \textit{(Maps to UC: Approve Artist Verification Application)}
+  \item \textbf{[US-09]} As an \textbf{Administrator}, I want to \textbf{review and approve or reject prospective artist verification applications} so that \textbf{I can ensure only legitimate artists are granted verified Artist status}. \textit{(Maps to UC: Approve Artist Verification Application)}
 
-  \item \textbf{[US-10]} As an \textbf{Administrator}, I want to \textbf{review conduct reports submitted by users} so that \textbf{I can make fair moderation decisions regarding inappropriate content}. \textit{(Maps to UC: Review Report)}
+  \item \textbf{[US-10]} As an \textbf{Administrator}, I want to \textbf{review conduct reports submitted by Fans or Artists, record moderation decisions, and take appropriate actions (such as dismissing reports, removing content, or suspending accounts)} so that \textbf{I can enforce platform rules fairly and transparently}. \textit{(Maps to UC: Review Report)}
 
   \item \textbf{[US-11]} As an \textbf{Administrator}, I want to \textbf{suspend or ban user accounts that violate the terms of service} so that \textbf{the platform remains a safe environment for artists and fans}. \textit{(Maps to UC: Suspending Artist Account)}
 
-  \item \textbf{[US-12]} As an \textbf{Administrator}, I want to \textbf{review and process ban appeals from fans} so that \textbf{I can reverse unfair or incorrect bans made by the system or other admins}. \textit{(Maps to UC: Unban Fan)}
+  \item \textbf{[US-12]} As an \textbf{Administrator}, I want to \textbf{unban or restore previously suspended accounts and process fan ban appeals} so that \textbf{users can regain access when a suspension is resolved or an earlier ban is overturned}. \textit{(Maps to UC: Unban Fan)}
+
+  \item \textbf{[US-13]} As a \textbf{User (Fan, Artist, or Administrator)}, I want to \textbf{register an account (where applicable) and log in securely using my credentials} so that \textbf{I can access features appropriate to my assigned role}. \textit{(Maps to Minimum Scope: User Authentication and Registration)}
+
+  \item \textbf{[US-14]} As a \textbf{Fan or Artist}, I want to \textbf{manage and update my profile information} so that \textbf{other members of the community can see accurate details about me and my work}. \textit{(Maps to UC: Manage Profile)}
+
+  \item \textbf{[US-15]} As a \textbf{Fan}, I want to \textbf{view an artist's profile, published content, and upcoming events} so that \textbf{I can explore their portfolio and stay informed about their schedule}. \textit{(Maps to Minimum Scope: View Artist Profile, Content, and Events)}
+
+  \item \textbf{[US-16]} As a \textbf{Fan}, I want to \textbf{follow and unfollow artists} so that \textbf{I can keep up with creators I enjoy and customize who I track on the platform}. \textit{(Maps to UC: Follow Artists)}
+
+  \item \textbf{[US-17]} As a \textbf{Fan or Artist}, I want to \textbf{report inappropriate content or user behavior} so that \textbf{administrators can review violations and keep the community safe}. \textit{(Maps to UC: Report Content)}
+
+  \item \textbf{[US-18]} As an \textbf{Artist}, I want to \textbf{view and manage my published posts} so that \textbf{I can review, update, or remove my content when necessary}. \textit{(Maps to Minimum Scope: Manage Published Posts)}
+
+  \item \textbf{[US-19]} As an \textbf{Artist}, I want to \textbf{submit an application for artist verification or approval} so that \textbf{my account can be verified by an administrator and recognized as an official creator}. \textit{(Maps to Minimum Scope: Submit Artist Verification Application)}
+
+  \item \textbf{[US-20]} As an \textbf{Administrator}, I want to \textbf{view registered users and their assigned roles} so that \textbf{I can oversee community accounts and verify role permissions}. \textit{(Maps to Minimum Scope: View Registered Users and Roles)}
 \end{itemize}
 
 % ============================================================
